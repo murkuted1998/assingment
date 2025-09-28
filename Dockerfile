@@ -1,31 +1,22 @@
-FROM ubuntu:latest
+FROM ubuntu:22.04
 
-# Set environment variables
-ENV DEBIAN_FRONTEND=noninteractive
-ENV PORT 4499
 
-# Install necessary packages: cowsay, fortune-mod, and netcat (netcat-openbsd)
-# We also include bash for the script and procps for general utility, and clean up afterwards.
+# Install dependencies required by wisecow script
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-        cowsay \
-        fortune-mod \
-        netcat-openbsd \
-        bash \
-        procps && \
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+fortune-mod cowsay ca-certificates curl bash && \
+rm -rf /var/lib/apt/lists/*
+# Create app directory
+WORKDIR /wisecow
 
-# Set the working directory
-WORKDIR /app
+# Copy application files (adjust if wisecow is organized differently)
+COPY . /wisecow
 
-# Copy the application script
-COPY wisecow.sh /app/wisecow.sh
-RUN chmod +x /app/wisecow.sh
 
-# Expose the port where the netcat server will listen
-EXPOSE $PORT
+# Make script executable
+RUN chmod +x ./wisecow.sh
 
-# The command to run the script when the container starts
-CMD ["/app/wisecow.sh"]
 
+# Expose the default port used by wisecow (4499)
+EXPOSE 4499
+CMD ["/bin/bash", "-c", "./wisecow.sh"]

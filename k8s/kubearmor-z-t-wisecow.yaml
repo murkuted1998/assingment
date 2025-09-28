@@ -1,0 +1,26 @@
+apiVersion: security.kubearmor.com/v1
+kind: KubeArmorClusterPolicy
+metadata:
+  name: wisecow-zero-trust
+spec:
+  message: "Zero-trust policy for wisecow app across cluster"
+  severity: 8
+  selector:
+    matchExpressions:
+      - key: label
+        operator: In
+        values:
+          - app=wisecow
+  process:
+    matchPaths:
+      - path: /app/wisecow
+  file:
+    matchPaths:
+      - path: /app/*
+  network:
+    matchProtocols:
+      - protocol: tcp
+        fromSource:
+          - path: /app/wisecow
+  action: Allow
+
